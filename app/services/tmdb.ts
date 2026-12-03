@@ -1,31 +1,38 @@
-// Consulta cartelera en TMDB con token Bearer y respaldo a populares
-export interface TmdbMovieItem {
+// app/services/tmdb.ts: Servicios de catálogo (populares, cartelera y próximos estrenos)
+export interface TmdbMovie {
   id: number;
   title: string;
-  poster_path: string | null;
+  overview: string;
+  release_date: string;
   vote_average: number;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  genre_ids?: number[];
 }
 
-interface TmdbMovieListResponse {
-  results: TmdbMovieItem[];
+export interface TmdbPaginatedResponse {
+  page: number;
+  results: TmdbMovie[];
+  total_pages: number;
+  total_results: number;
 }
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 
-async function fetchTmdbList(
-  endpoint: "/movie/now_playing" | "/movie/popular",
+export async function getMoviesByEndpoint(
+  endpoint: "/movie/popular" | "/movie/now_playing" | "/movie/upcoming",
+  page = 1,
   language = "es-ES"
-): Promise<TmdbMovieItem[]> {
+): Promise<TmdbPaginatedResponse> {
   const token = process.env.TMDB_READ_ACCESS_TOKEN;
-
   if (!token) {
     throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
   }
 
-  const url = `${TMDB_BASE_URL}${endpoint}?language=${encodeURIComponent(language)}&page=1`;
+  const safePage = Math.max(1, Math.floor(page));
+  const url = `${TMDB_BASE_URL}${endpoint}?language=${encodeURIComponent(language)}&page=${safePage}`;
 
-  const response = await fetch(url, {
-    method: "GET",
+  const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       accept: "application/json",
@@ -33,25 +40,9 @@ async function fetchTmdbList(
     next: { revalidate: 3600 },
   });
 
-  if (!response.ok) {
-    throw new Error(`Error en TMDB (${endpoint}): HTTP ${response.status}`);
+  if (!res.ok) {
+    throw new Error(`Error TMDB ${endpoint}: HTTP ${res.status}`);
   }
 
-  const data = (await response.json()) as TmdbMovieListResponse;
-  return data.results;
-}
-
-export async function obtenerCartelera(language = "es-ES"): Promise<{
-  fuente: "cartelera" | "populares";
-  peliculas: TmdbMovieItem[];
-}> {
-  const enCartelera = await fetchTmdbList("/movie/now_playing", language);
-
-  if (enCartelera.length > 0) {
-    return { fuente: "cartelera", peliculas: enCartelera };
-  }
-
-  // Si la lista regional está vacía, consulta populares como respaldo
-  const populares = await fetchTmdbList("/movie/popular", language);
-  return { fuente: "populares", peliculas: populares };
+  return (await res.json()) as TmdbPaginatedResponse;
 }

@@ -1,27 +1,47 @@
-// Tarjeta de película con interfaz tipada y soporte para afiche nulo
-export interface Pelicula {
+// Tarjeta reutilizable (afiche, título, año, nota y Ver detalle)
+import Image from "next/image";
+import Link from "next/link";
+
+export interface MovieCardData {
   id: number;
-  titulo: string;
-  anio: number;
-  calificacion: number;
-  afiche: string | null;
+  title: string;
+  release_date?: string;
+  vote_average: number;
+  poster_path: string | null;
 }
 
-interface MovieCardProps {
-  pelicula: Pelicula;
-}
+export default function MovieCard({ movie }: { movie: MovieCardData }) {
+  const year = movie.release_date ? movie.release_date.slice(0, 4) : "S/F";
+  const rating = movie.vote_average ? movie.vote_average.toFixed(1) : "N/A";
+  const posterUrl = movie.poster_path
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+    : null;
 
-export function MovieCard({ pelicula }: MovieCardProps) {
   return (
-    <article>
-      <h2>{pelicula.titulo}</h2>
-      <p>Año: {pelicula.anio}</p>
-      <p>Calificación: {pelicula.calificacion} / 10</p>
-      {pelicula.afiche ? (
-        <img src={pelicula.afiche} alt={`Afiche de ${pelicula.titulo}`} />
-      ) : (
-        <p>Sin afiche disponible</p>
-      )}
+    <article className="movie-card">
+      <div className="poster-wrapper">
+        {posterUrl ? (
+          <Image
+            src={posterUrl}
+            alt={`Afiche de ${movie.title}`}
+            fill
+            sizes="(max-width: 768px) 50vw, 220px"
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <div style={{ padding: "1rem", color: "#9ca3af" }}>Sin afiche</div>
+        )}
+      </div>
+
+      <div className="card-body">
+        <h3 className="card-title">{movie.title}</h3>
+        <p className="card-meta">
+          {year} · ★ {rating}
+        </p>
+        <Link href={`/pelicula/${movie.id}`} className="detail-link">
+          Ver detalle
+        </Link>
+      </div>
     </article>
   );
 }
