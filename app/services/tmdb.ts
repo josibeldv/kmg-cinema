@@ -99,3 +99,73 @@ export async function getMovieById(
 
   return (await res.json()) as TmdbMovieDetail;
 }
+
+export async function searchMoviesByTitle(
+  query: string,
+  page = 1,
+  language = "es-ES"
+): Promise<TmdbPaginatedResponse> {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!token) throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
+
+  const safePage = Math.max(1, Math.floor(page));
+  const url = `${TMDB_BASE_URL}/search/movie?query=${encodeURIComponent(query)}&language=${encodeURIComponent(language)}&page=${safePage}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    next: { revalidate: 3600 },
+  });
+
+  if (!res.ok) throw new Error(`Error TMDB /search/movie: HTTP ${res.status}`);
+  return (await res.json()) as TmdbPaginatedResponse;
+}
+
+export async function getMovieGenres(language = "es-ES"): Promise<TmdbGenre[]> {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!token) throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
+
+  const url = `${TMDB_BASE_URL}/genre/movie/list?language=${encodeURIComponent(language)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    next: { revalidate: 86400 },
+  });
+
+  if (!res.ok) throw new Error(`Error TMDB /genre/movie/list: HTTP ${res.status}`);
+  const data = (await res.json()) as { genres: TmdbGenre[] };
+  return data.genres;
+}
+
+export interface DiscoverFilters {
+  genre?: string;
+  year?: string;
+  sortBy?: string;
+  page?: number;
+}
+
+export async function discoverMovies(
+  filters: DiscoverFilters,
+  language = "es-ES"
+): Promise<TmdbPaginatedResponse> {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!token) throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
+
+  const params = new URLSearchParams({
+    language,
+    page: String(Math.max(1, Math.floor(filters.page || 1))),
+    sort_by: filters.sortBy || "popularity.desc",
+  });
+
+  if (filters.genre) params.set("with_genres", filters.genre);
+  if (filters.year) params.set("primary_release_year", filters.year);
+
+  const url = `${TMDB_BASE_URL}/discover/movie?${params.toString()}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    next: { revalidate: 3600 },
+  });
+
+  if (!res.ok) throw new Error(`Error TMDB /discover/movie: HTTP ${res.status}`);
+  return (await res.json()) as TmdbPaginatedResponse;
+}

@@ -257,3 +257,66 @@ main.container {
     max-width: 260px;
   }
 }
+/* Explorar (/explorar) */
+.explore-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1.25rem 0;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 160px;
+}
+
+.field-group label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.control-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: transparent;
+  color: inherit;
+  font-size: 0.95rem;
+}
+
+.control-input option {
+  background-color: #161a22;
+  color: #f3f4f6;
+}
+
+.btn-action {
+  padding: 0.52rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  padding: 0.52rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
