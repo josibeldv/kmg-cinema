@@ -78,6 +78,9 @@ main.container {
   font-weight: 800;
   font-size: 1.2rem;
   letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .main-nav {
