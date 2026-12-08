@@ -1,4 +1,5 @@
-// app/cartelera/page.tsx: Catálogo paginado de películas en cartelera
+// app/cartelera/page.tsx: Catálogo paginado de películas en cartelera con Suspense
+import { Suspense } from "react";
 import Link from "next/link";
 import MovieCard from "../components/MovieCard";
 import { getMoviesByEndpoint } from "../services/tmdb";
@@ -7,7 +8,7 @@ interface PageProps {
   searchParams: Promise<{ page?: string }>;
 }
 
-export default async function CarteleraPage({ searchParams }: PageProps) {
+async function CarteleraListado({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedPage = Number(params.page) || 1;
   const currentPage = requestedPage < 1 ? 1 : requestedPage;
@@ -16,10 +17,7 @@ export default async function CarteleraPage({ searchParams }: PageProps) {
   const totalPages = data.total_pages;
 
   return (
-    <section style={{ paddingTop: "1.5rem" }}>
-      <h1>En cartelera</h1>
-      <p className="card-meta">Películas de la página recibida</p>
-
+    <>
       <div className="movie-grid">
         {data.results.map((movie) => (
           <MovieCard key={movie.id} movie={movie} />
@@ -43,6 +41,19 @@ export default async function CarteleraPage({ searchParams }: PageProps) {
           Siguiente
         </Link>
       </nav>
+    </>
+  );
+}
+
+export default function CarteleraPage({ searchParams }: PageProps) {
+  return (
+    <section style={{ paddingTop: "1.5rem" }}>
+      <h1>En cartelera</h1>
+      <p className="card-meta">Películas de la página recibida</p>
+
+      <Suspense fallback={<p style={{ marginTop: "1rem" }}>Cargando cartelera...</p>}>
+        <CarteleraListado searchParams={searchParams} />
+      </Suspense>
     </section>
   );
 }

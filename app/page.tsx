@@ -32,7 +32,7 @@ export default async function HomePage() {
             <p style={{ color: "#d1d5db", fontSize: "0.95rem" }}>
               {destacada.overview || "Sinopsis no disponible."}
             </p>
-            <Link href={`/pelicula/${destacada.id}`} className="btn-primary">
+            <Link href={`/peliculas/${destacada.id}`} className="btn-primary">
               Ver detalle
             </Link>
           </div>

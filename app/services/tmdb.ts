@@ -29,6 +29,8 @@ export async function getMoviesByEndpoint(
     throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
   }
 
+
+
   const safePage = Math.max(1, Math.floor(page));
   const url = `${TMDB_BASE_URL}${endpoint}?language=${encodeURIComponent(language)}&page=${safePage}`;
 
@@ -45,4 +47,55 @@ export async function getMoviesByEndpoint(
   }
 
   return (await res.json()) as TmdbPaginatedResponse;
+}
+export interface TmdbGenre {
+  id: number;
+  name: string;
+}
+
+export interface TmdbMovieDetail {
+  id: number;
+  title: string;
+  overview: string;
+  release_date: string;
+  runtime: number | null;
+  genres: TmdbGenre[];
+  vote_average: number;
+  poster_path: string | null;
+  backdrop_path: string | null;
+}
+
+export async function getMovieById(
+  id: string | number,
+  language = "es-ES"
+): Promise<TmdbMovieDetail | null> {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!token) {
+    throw new Error("Falta TMDB_READ_ACCESS_TOKEN en .env.local");
+  }
+
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return null;
+  }
+
+  const url = `${TMDB_BASE_URL}/movie/${numericId}?language=${encodeURIComponent(language)}`;
+
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      accept: "application/json",
+    },
+    next: { revalidate: 3600 },
+  });
+
+  if (res.status === 404 || res.status === 400) {
+    return null;
+  }
+
+  if (!res.ok) {
+    throw new Error(`Error TMDB /movie/${numericId}: HTTP ${res.status}`);
+  }
+
+  return (await res.json()) as TmdbMovieDetail;
 }

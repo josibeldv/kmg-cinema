@@ -38,7 +38,7 @@ export default function MovieCard({ movie }: { movie: MovieCardData }) {
         <p className="card-meta">
           {year} · ★ {rating}
         </p>
-        <Link href={`/pelicula/${movie.id}`} className="detail-link">
+        <Link href={`/peliculas/${movie.id}`} className="detail-link">
           Ver detalle
         </Link>
       </div>
