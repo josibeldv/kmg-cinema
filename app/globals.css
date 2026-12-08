@@ -320,3 +320,47 @@ main.container {
   font-size: 0.9rem;
   cursor: pointer;
 }
+
+/* Reparto y tráiler en detalle */
+.detail-section {
+  margin-top: 2.5rem;
+}
+
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cast-card {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cast-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.cast-body {
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cast-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.cast-character {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
